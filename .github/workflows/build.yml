@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c10">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>AniStream</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="glass">
+  <div class="bar"><div class="logo">Ani<b>Stream</b></div>
+  <button class="icon" id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
+  <div class="searchbox" id="searchbox"><input id="q" type="search" placeholder="Search anime by title…" autocomplete="off" enterkeyhint="search"></div>
+</header>
+
+<main>
+  <section class="page on" id="home">
+    <div id="hero" class="hero"><div class="slide sk"></div></div><div class="dots" id="dots"></div>
+    <h2>Trending Now</h2><div class="row" id="airing"></div>
+    <h2>Top Rated Movies</h2><div class="row" id="movie"></div>
+    <h2>Most Popular</h2><div class="row" id="popular"></div>
+  </section>
+  <section class="page" id="search"><h2 id="stitle">Search</h2><div class="grid" id="results"><p class="msg">Type at least 2 letters to find anime.</p></div></section>
+  <section class="page" id="list"><h2>My List</h2><div class="grid" id="saved"></div></section>
+  <section class="page" id="profile">
+    <h2>Profile & Settings</h2>
+    <div class="panel"><b>Your watchlist</b><span id="count"></span><br><button class="btn" id="clear">Clear watchlist</button></div>
+    <div class="panel"><b>About</b>Anime information comes from the Jikan API (unofficial MyAnimeList data). Trailers play through YouTube. Episode lists are a demo and do not stream video.</div>
+  </section>
+</main>
+
+<nav class="glass" id="nav">
+  <button class="on" data-tab="home"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button>
+  <button data-tab="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</button>
+  <button data-tab="list"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>My List</button>
+  <button data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</button>
+</nav>
+
+<div id="veil"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Anime details"><button class="icon glass" id="close" aria-label="Close">✕</button><div id="detail"></div></div>
+<div id="toast" role="status"></div>
+
+<script src="app.js"></script>
+<script src="details.js"></script>
+</body>
+</html>
+:root{--bg:#0b0c10;--card:#161822;--acc:#ff4757;--txt:#fff;--mut:#9ca3af;--line:rgba(255,255,255,.08)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);font-family:Outfit,system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-x:hidden}
+body.lock{overflow:hidden}
+button,input{font:inherit;color:inherit;border:0;background:none;outline:0}
+button{cursor:pointer;transition:transform .15s,background .2s,color .2s}
+button:active,.card:active{transform:scale(.95)}
+button:focus-visible,.card:focus-visible{outline:2px solid var(--acc)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.glass{background:rgba(11,12,16,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+header{position:sticky;top:0;z-index:20;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+.bar{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:800}.logo b{color:var(--acc)}
+.icon{width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center}
+.searchbox{display:none;margin-top:10px}.searchbox.open{display:block}
+.searchbox input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.searchbox input:focus{border-color:var(--acc)}
+.page{display:none;animation:fade .3s}.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+h2{font-size:18px;margin:22px 16px 12px}
+.hero{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:min(62vh,460px);scrollbar-width:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;position:relative;background-size:cover;background-position:center 20%}
+.slide:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(11,12,16,.75) 65%,var(--bg))}
+.info{position:absolute;z-index:1;left:16px;right:16px;bottom:18px}
+.info h3{font-size:26px;line-height:1.15;margin:8px 0 4px}
+.info p{color:var(--mut);font-size:14px;margin-bottom:12px}
+.dots{display:flex;justify-content:center;gap:6px}
+.dots i{width:6px;height:6px;border-radius:6px;background:#3a3d4a;transition:.3s}.dots i.on{width:20px;background:var(--acc)}
+.badge{display:inline-block;background:rgba(0,0,0,.7);border-radius:8px;padding:3px 8px;font-size:12px;font-weight:600}
+.badge:before{content:"★ ";color:#ffc94d}
+.btn{background:var(--acc);border-radius:12px;padding:12px 18px;font-weight:600}
+.btn.alt{background:var(--card);border:1px solid var(--line)}
+.row{display:flex;gap:12px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none}
+.row::-webkit-scrollbar,.hero::-webkit-scrollbar{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:12px;padding:0 16px}
+.card{cursor:pointer;transition:transform .15s;min-width:0}.row .card{flex:0 0 130px}
+@media(hover:hover){.card:hover{transform:translateY(-4px)}}
+.poster{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--card)}
+.poster img{width:100%;height:100%;object-fit:cover}
+.poster .badge{position:absolute;top:6px;left:6px}
+.card h4{font-size:13px;font-weight:500;line-height:1.3;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card small{color:var(--mut);font-size:12px}
+.sk{background:linear-gradient(100deg,#161822 30%,#252838 50%,#161822 70%);background-size:200% 100%;animation:sh 1.2s linear infinite;border-radius:14px}
+@keyframes sh{to{background-position:-200% 0}}
+.msg{text-align:center;color:var(--mut);padding:36px 24px;width:100%;grid-column:1/-1}
+.msg .btn{display:inline-block;margin-top:12px;color:#fff}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0 calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut)}
+nav button.on{color:var(--acc)}
+#veil{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:.3s}
+#sheet{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:640px;height:94vh;height:94dvh;z-index:31;background:var(--bg);border-radius:22px 22px 0 0;transform:translateY(105%);visibility:hidden;transition:transform .35s,visibility .35s;overflow-y:auto;overscroll-behavior:contain;padding-bottom:30px}
+body.lock #veil{opacity:1;pointer-events:auto}body.lock #sheet{transform:none;visibility:visible}
+#close{position:sticky;top:12px;float:right;margin:12px 12px -52px 0;z-index:3}
+.cover{height:230px;background-size:cover;background-position:center 25%;position:relative}
+.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,var(--bg))}
+.body{padding:0 16px}.body h3{font-size:23px;line-height:1.2;margin-bottom:12px}.body h2{margin:22px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:13px}
+.chip.on{background:var(--acc)}
+.syn{color:var(--mut);line-height:1.55;font-size:14px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.syn.open{display:block}.more{color:var(--acc);font-size:13px;margin-top:6px}
+.video{aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--card)}
+.video iframe{width:100%;height:100%;border:0}
+a{color:var(--acc);font-size:13px;display:inline-block;margin-top:8px}
+.ep{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px}
+.ep span{width:38px;height:38px;border-radius:10px;background:rgba(255,71,87,.16);color:var(--acc);display:grid;place-items:center;flex:none}
+.ep small{display:block;color:var(--mut)}
+.ep.on{outline:1px solid var(--acc)}
+.panel{background:var(--card);border-radius:16px;margin:16px;padding:18px;color:var(--mut);line-height:1.5}
+.panel b{color:#fff;display:block;margin-bottom:6px}.panel .btn{color:#fff;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:40;background:#2a2d3b;border-radius:12px;padding:10px 16px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+"use strict";
+const API = "https://api.jikan.moe/v4";
+const FEEDS = {
+  airing: "/top/anime?filter=airing&limit=10&sfw=true",
+  movie: "/top/anime?type=movie&limit=10&sfw=true",
+  popular: "/top/anime?filter=bypopularity&limit=10&sfw=true"
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+};
+const byId = new Map();
+let watch = store.get("ani_watch", []);
+if (!Array.isArray(watch)) watch = [];
+
+/* ---------- API: one request at a time, retries on 429 / 5xx ---------- */
+let queue = Promise.resolve();
+function api(path, signal) {
+  const job = queue.then(() => request(path, signal));
+  queue = job.catch(() => {}).then(() => sleep(400));
+  return job;
+}
+async function request(path, signal) {
+  for (let i = 0; ; i++) {
+    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    const ctl = new AbortController();
+    const stop = () => ctl.abort();
+    signal?.addEventListener("abort", stop);
+    const timer = setTimeout(stop, 12000);
+    try {
+      const res = await fetch(API + path, { signal: ctl.signal });
+      if (res.ok) return (await res.json()).data || [];
+      if ((res.status === 429 || res.status >= 500) && i < 3) { await sleep(1200 * (i + 1)); continue; }
+      throw new Error(res.status === 429 ? "Too many requests. Wait a moment and retry." : "Server error (" + res.status + ").");
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", stop);
+    }
+  }
+}
+
+/* ---------- Data shaping ---------- */
+function slim(a) {
+  const t = a.trailer || {};
+  const yt = t.youtube_id || (String(t.embed_url || "").match(/embed\/([\w-]{11})/) || [])[1] || "";
+  const img = a.images?.webp?.large_image_url || a.images?.jpg?.large_image_url || a.images?.jpg?.image_url || "";
+  return {
+    id: a.mal_id, title: a.title_english || a.title || "Untitled", img,
+    score: a.score, status: a.status, eps: a.episodes, type: a.type, synopsis: a.synopsis,
+    genres: (a.genres || []).map(g => g.name), yt
+  };
+}
+function prep(list) {
+  const seen = new Set();
+  return list.map(slim).filter(a => !seen.has(a.id) && seen.add(a.id)).map(a => (byId.set(a.id, a), a));
+}
+const epText = a => a.eps ? a.eps + (a.eps === 1 ? " episode" : " episodes") : "Episodes TBA";
+
+/* ---------- Rendering ---------- */
+const card = a => `<div class="card" tabindex="0" role="button" data-id="${a.id}">
+  <div class="poster"><img src="${esc(a.img)}" alt="" loading="lazy"><span class="badge">${a.score || "N/A"}</span></div>
+  <h4>${esc(a.title)}</h4><small>${epText(a)}</small></div>`;
+const skeletons = n => '<div class="card"><div class="poster sk"></div></div>'.repeat(n);
+const errorBox = (text, key) => `<div class="msg">${esc(navigator.onLine ? text : "You are offline.")}<br><button class="btn" data-retry="${key}">Retry</button></div>`;
+const friendly = e => e.name === "AbortError" || e instanceof TypeError ? "Could not connect. Check your internet." : e.message;
+
+async function loadFeed(key) {
+  const box = $(key);
+  box.innerHTML = skeletons(5);
+  if (key === "airing") { $("hero").innerHTML = '<div class="slide sk"></div>'; $("dots").innerHTML = ""; }
+  let list;
+  try {
+    const raw = await api(FEEDS[key]);
+    store.set("ani_cache_" + key, raw.map(slim));
+    list = prep(raw);
+  } catch (e) {
+    list = store.get("ani_cache_" + key, null);
+    if (!list) {
+      box.innerHTML = errorBox(friendly(e), key);
+      if (key === "airing") $("hero").innerHTML = errorBox(friendly(e), key);
+      return;
+    }
+    list.forEach(a => byId.set(a.id, a));
+    toast("Showing saved data");
+  }
+  box.innerHTML = list.map(card).join("") || '<p class="msg">Nothing here yet.</p>';
+  if (key === "airing") hero(list.slice(0, 5));
+}
+
+let slideTimer, lastTouch = 0;
+function hero(list) {
+  const h = $("hero");
+  h.innerHTML = list.map(a => `<div class="slide" style="background-image:url('${esc(a.img)}')"><div class="info">
+    <span class="badge">${a.score || "N/A"}</span><h3>${esc(a.title)}</h3><p>${esc(a.genres.slice(0,3).join(" • "))}</p>
+    <button class="btn" data-id="${a.id}">▶ Watch Trailer / Details</button></div></div>`).join("");
+  $("dots").innerHTML = list.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
+  clearInterval(slideTimer);
+  slideTimer = setInterval(() => {
+    if (document.hidden || !h.clientWidth || Date.now() - lastTouch < 6000 || document.body.classList.contains("lock")) return;
+    const next = (Math.round(h.scrollLeft / h.clientWidth) + 1) % h.children.length;
+    h.scrollTo({ left: next * h.clientWidth, behavior: "smooth" });
+  }, 5000);
+}
+$("hero").addEventListener("scroll", () => {
+  const h = $("hero"), i = Math.round(h.scrollLeft / h.clientWidth);
+  [...$("dots").children].forEach((d, n) => d.classList.toggle("on", n === i));
+}, { passive: true });
+$("hero").addEventListener("touchstart", () => lastTouch = Date.now(), { passive: true });
+$("hero").addEventListener("touchmove", () => lastTouch = Date.now(), { passive: true });
+
+/* ---------- Search ---------- */
+let debounce, searchCtl;
+function search() {
+  clearTimeout(debounce);
+  searchCtl?.abort();
+  const q = $("q").value.trim(), box = $("results");
+  $("stitle").textContent = q ? `Results for “${q}”` : "Search";
+  if (q.length < 2) { box.innerHTML = '<p class="msg">Type at least 2 letters to find anime.</p>'; return; }
+  box.innerHTML = skeletons(6);
+  debounce = setTimeout(async () => {
+    const ctl = searchCtl = new AbortController();
+    try {
+      const list = prep(await api(`/anime?q=${encodeURIComponent(q)}&limit=15&sfw=true`, ctl.signal));
+      if (!ctl.signal.aborted) box.innerHTML = list.map(card).join("") || '<p class="msg">No anime found.</p>';
+    } catch (e) {
+      if (!ctl.signal.aborted) box.innerHTML = errorBox(friendly(e), "search");
+    }
+  }, 500);
+}
+$("q").addEventListener("input", search);
+$("q").addEventListener("keydown", e => e.key === "Enter" && e.target.blur());
+
+/* ---------- Tabs ---------- */
+function show(tab) {
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === tab));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  $("searchbox").classList.toggle("open", tab === "search");
+  if (tab === "list") renderList();
+  if (tab === "profile") $("count").textContent = watch.length + " saved";
+  scrollTo(0, 0);
+}
+function renderList() {
+  watch.forEach(a => byId.set(a.id, a));
+  $("saved").innerHTML = watch.map(card).join("") || '<p class="msg">Your list is empty. Open an anime and tap “Add to My List”.</p>';
+}
+$("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.tab); });
+$("searchBtn").onclick = () => { show("search"); $("q").focus(); };
+$("clear").onclick = () => {
+  if (!watch.length) return toast("Watchlist is already empty");
+  if (!$("clear").dataset.sure) {
+    $("clear").dataset.sure = 1; $("clear").textContent = "Tap again to confirm";
+    setTimeout(() => { delete $("clear").dataset.sure; $("clear").textContent = "Clear watchlist"; }, 3000);
+    return;
+  }
+  watch = []; store.set("ani_watch", watch); $("count").textContent = "0 saved"; toast("Watchlist cleared");
+};
+
+"use strict";
+/* ---------- Details sheet ---------- */
+let current;
+const saved = id => watch.some(a => a.id === id);
+const listLabel = id => saved(id) ? "✓ In My List (tap to remove)" : "+ Add to My List";
+function episodes(start) {
+  const total = current.eps || 12, end = Math.min(total, start + 49);
+  let html = "";
+  for (let n = start; n <= end; n++)
+    html += `<button class="ep" data-ep="${n}"><span>▶</span><div>Ep ${n}<small>Demo episode</small></div></button>`;
+  $("eps").innerHTML = html;
+}
+function open(id) {
+  const a = byId.get(id);
+  if (!a) return;
+  current = a;
+  const ranges = [];
+  for (let s = 1; a.eps > 50 && s <= a.eps; s += 50)
+    ranges.push(`<button class="chip ${s === 1 ? "on" : ""}" data-range="${s}">${s}–${Math.min(a.eps, s + 49)}</button>`);
+  $("detail").innerHTML = `<div class="cover" style="background-image:url('${esc(a.img)}')"></div><div class="body">
+    <h3>${esc(a.title)}</h3>
+    <div class="chips"><span class="chip">★ ${a.score || "N/A"}</span><span class="chip">${esc(a.status || "Unknown")}</span><span class="chip">${epText(a)}</span>${a.genres.map(g => `<span class="chip">${esc(g)}</span>`).join("")}</div>
+    <button class="btn" id="save" style="width:100%">${listLabel(a.id)}</button>
+    <h2>Synopsis</h2><p class="syn" id="syn">${esc(a.synopsis || "No synopsis available.")}</p><button class="more" id="more">Read more</button>
+    <h2>Trailer</h2>${/^[\w-]{11}$/.test(a.yt) ? `<div class="video"><iframe src="https://www.youtube.com/embed/${a.yt}?playsinline=1&rel=0" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Trailer"></iframe></div><a href="https://www.youtube.com/watch?v=${a.yt}" target="_blank" rel="noopener">Not playing? Open in YouTube ↗</a>` : '<p class="syn">No trailer available.</p>'}
+    <h2>Episodes${a.eps ? "" : " (preview)"}</h2><div class="chips">${ranges.join("")}</div><div id="eps"></div></div>`;
+  episodes(1);
+  $("sheet").scrollTop = 0;
+  document.body.classList.add("lock");
+  try { history.pushState({ sheet: 1 }, ""); } catch {}
+}
+function hide() {
+  document.body.classList.remove("lock");
+  $("detail").innerHTML = ""; /* stops the video */
+  if (document.querySelector("#list.on")) renderList();
+}
+function closeSheet() {
+  if (history.state?.sheet) history.back(); else hide();
+}
+addEventListener("popstate", hide); /* Android back button */
+$("close").onclick = $("veil").onclick = closeSheet;
+addEventListener("keydown", e => e.key === "Escape" && closeSheet());
+
+$("detail").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "save") {
+    watch = saved(current.id) ? watch.filter(a => a.id !== current.id) : [current, ...watch];
+    const ok = store.set("ani_watch", watch);
+    b.textContent = listLabel(current.id);
+    toast(ok ? (saved(current.id) ? "Added to My List" : "Removed") : "Storage is off: list won't be kept");
+  } else if (b.id === "more") {
+    b.textContent = $("syn").classList.toggle("open") ? "Show less" : "Read more";
+  } else if (b.dataset.range) {
+    b.parentNode.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b));
+    episodes(+b.dataset.range);
+  } else if (b.dataset.ep) {
+    document.querySelectorAll(".ep").forEach(x => x.classList.toggle("on", x === b));
+    toast("Demo only: no video for Ep " + b.dataset.ep);
+  }
+});
+
+/* ---------- Global taps, toast, start ---------- */
+let toastTimer;
+function toast(text) {
+  $("toast").textContent = text; $("toast").classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("on"), 2000);
+}
+document.querySelector("main").addEventListener("click", e => {
+  const retry = e.target.closest("[data-retry]");
+  if (retry) return retry.dataset.retry === "search" ? search() : loadFeed(retry.dataset.retry);
+  const item = e.target.closest("[data-id]");
+  if (item) open(+item.dataset.id);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.classList.contains("card")) open(+e.target.dataset.id);
+});
+Object.keys(FEEDS).forEach(loadFeed);
