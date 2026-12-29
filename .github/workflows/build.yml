@@ -7,46 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>AniStream</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="glass">
-  <div class="bar"><div class="logo">Ani<b>Stream</b></div>
-  <button class="icon" id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
-  <div class="searchbox" id="searchbox"><input id="q" type="search" placeholder="Search anime by title…" autocomplete="off" enterkeyhint="search"></div>
-</header>
-
-<main>
-  <section class="page on" id="home">
-    <div id="hero" class="hero"><div class="slide sk"></div></div><div class="dots" id="dots"></div>
-    <h2>Trending Now</h2><div class="row" id="airing"></div>
-    <h2>Top Rated Movies</h2><div class="row" id="movie"></div>
-    <h2>Most Popular</h2><div class="row" id="popular"></div>
-  </section>
-  <section class="page" id="search"><h2 id="stitle">Search</h2><div class="grid" id="results"><p class="msg">Type at least 2 letters to find anime.</p></div></section>
-  <section class="page" id="list"><h2>My List</h2><div class="grid" id="saved"></div></section>
-  <section class="page" id="profile">
-    <h2>Profile & Settings</h2>
-    <div class="panel"><b>Your watchlist</b><span id="count"></span><br><button class="btn" id="clear">Clear watchlist</button></div>
-    <div class="panel"><b>About</b>Anime information comes from the Jikan API (unofficial MyAnimeList data). Trailers play through YouTube. Episode lists are a demo and do not stream video.</div>
-  </section>
-</main>
-
-<nav class="glass" id="nav">
-  <button class="on" data-tab="home"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button>
-  <button data-tab="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</button>
-  <button data-tab="list"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>My List</button>
-  <button data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</button>
-</nav>
-
-<div id="veil"></div>
-<div id="sheet" role="dialog" aria-modal="true" aria-label="Anime details"><button class="icon glass" id="close" aria-label="Close">✕</button><div id="detail"></div></div>
-<div id="toast" role="status"></div>
-
-<script src="app.js"></script>
-<script src="details.js"></script>
-</body>
-</html>
+<style>
 :root{--bg:#0b0c10;--card:#161822;--acc:#ff4757;--txt:#fff;--mut:#9ca3af;--line:rgba(255,255,255,.08)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--txt);font-family:Outfit,system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-x:hidden}
@@ -120,6 +81,43 @@ a{color:var(--acc);font-size:13px;display:inline-block;margin-top:8px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:40;background:#2a2d3b;border-radius:12px;padding:10px 16px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="glass">
+  <div class="bar"><div class="logo">Ani<b>Stream</b></div>
+  <button class="icon" id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
+  <div class="searchbox" id="searchbox"><input id="q" type="search" placeholder="Search anime by title…" autocomplete="off" enterkeyhint="search"></div>
+</header>
+
+<main>
+  <section class="page on" id="home">
+    <div id="hero" class="hero"><div class="slide sk"></div></div><div class="dots" id="dots"></div>
+    <h2>Trending Now</h2><div class="row" id="airing"></div>
+    <h2>Top Rated Movies</h2><div class="row" id="movie"></div>
+    <h2>Most Popular</h2><div class="row" id="popular"></div>
+  </section>
+  <section class="page" id="search"><h2 id="stitle">Search</h2><div class="grid" id="results"><p class="msg">Type at least 2 letters to find anime.</p></div></section>
+  <section class="page" id="list"><h2>My List</h2><div class="grid" id="saved"></div></section>
+  <section class="page" id="profile">
+    <h2>Profile & Settings</h2>
+    <div class="panel"><b>Your watchlist</b><span id="count"></span><br><button class="btn" id="clear">Clear watchlist</button></div>
+    <div class="panel"><b>About</b>Anime information comes from the Jikan API (unofficial MyAnimeList data). Trailers play through YouTube. Episode lists are a demo and do not stream video.</div>
+  </section>
+</main>
+
+<nav class="glass" id="nav">
+  <button class="on" data-tab="home"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button>
+  <button data-tab="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</button>
+  <button data-tab="list"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>My List</button>
+  <button data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</button>
+</nav>
+
+<div id="veil"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Anime details"><button class="icon glass" id="close" aria-label="Close">✕</button><div id="detail"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
 "use strict";
 const API = "https://api.jikan.moe/v4";
 const FEEDS = {
@@ -180,7 +178,6 @@ function prep(list) {
   return list.map(slim).filter(a => !seen.has(a.id) && seen.add(a.id)).map(a => (byId.set(a.id, a), a));
 }
 const epText = a => a.eps ? a.eps + (a.eps === 1 ? " episode" : " episodes") : "Episodes TBA";
-
 /* ---------- Rendering ---------- */
 const card = a => `<div class="card" tabindex="0" role="button" data-id="${a.id}">
   <div class="poster"><img src="${esc(a.img)}" alt="" loading="lazy"><span class="badge">${a.score || "N/A"}</span></div>
@@ -280,7 +277,6 @@ $("clear").onclick = () => {
   watch = []; store.set("ani_watch", watch); $("count").textContent = "0 saved"; toast("Watchlist cleared");
 };
 
-"use strict";
 /* ---------- Details sheet ---------- */
 let current;
 const saved = id => watch.some(a => a.id === id);
@@ -358,3 +354,6 @@ document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.classList.contains("card")) open(+e.target.dataset.id);
 });
 Object.keys(FEEDS).forEach(loadFeed);
+</script>
+</body>
+</html>
